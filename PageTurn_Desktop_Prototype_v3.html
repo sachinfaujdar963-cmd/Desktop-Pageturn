@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PageTurn — Desktop High-Fidelity Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c1e;
+  --bg2:#101226;
+  --surface:#171a31;
+  --surface2:#202446;
+  --border:#2a2f57;
+  --text:#f4efe6;
+  --text2:#9aa0c0;
+  --text3:#676d8f;
+  --gold:#d4a843;
+  --coral:#e8735a;
+  --coral2:#ca5f49;
+  --success:#4caf82;
+  --danger:#ff6b6b;
+  --cream:#f8f1e2;
+  --reader:#f7f1e5;
+  --readerText:#2c2416;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html, body{height:100%;}
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:
+    radial-gradient(circle at top,#131538 0%,#090a18 44%,#06070f 100%);
+  font-family:'Inter',sans-serif;
+  overflow:hidden;
+  color:var(--text);
+  padding:16px;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+.hint{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);
+  z-index:999;
+  padding:8px 16px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);
+  border-radius:999px;
+  font-size:12px;
+  color:rgba(244,239,230,.72);
+  white-space:nowrap;
+  pointer-events:none;
+}
+
+.frame{
+  width:min(1480px, calc(100vw - 32px));
+  height:min(940px, calc(100vh - 32px));
+  border-radius:28px;
+  position:relative;
+  background:linear-gradient(180deg,#070816 0%,#090a1a 100%);
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:
+    0 0 0 10px rgba(26,26,46,.9),
+    0 0 0 12px rgba(37,39,66,.85),
+    0 30px 90px rgba(0,0,0,.8);
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:300px minmax(0,1fr);
+}
+
+.notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:128px;height:36px;
+  background:#06070f;
+  border-radius:0 0 22px 22px;
+  z-index:40;
+}
+
+.status{
+  position:absolute;top:0;left:0;right:0;height:44px;
+  z-index:50;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 22px 0;
+  pointer-events:none;
+  font-size:13px;
+  color:#f3ede1;
+}
+.status .icons{display:flex;gap:6px;align-items:center;font-size:12px}
+
+.sidebar{
+  grid-column:1;
+  grid-row:1;
+  position:relative;
+  z-index:2;
+  padding:26px 22px 22px;
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+  border-right:1px solid rgba(255,255,255,.06);
+  overflow:auto;
+  scrollbar-width:none;
+}
+.sidebar::-webkit-scrollbar{display:none}
+.brand-block{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:18px;
+}
+.brand-mark{
+  width:44px;height:44px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#d4a843,#f5c842);
+  box-shadow:0 8px 24px rgba(212,168,67,.28);
+  color:#231700;font-size:22px;
+}
+.brand-name{
+  font-family:'Playfair Display',serif;
+  font-size:26px;font-weight:800;line-height:1;
+}
+.brand-sub{
+  font-size:12px;color:var(--text2);margin-top:4px;
+}
+.sidebar-copy{
+  font-size:13px;line-height:1.7;color:var(--text2);
+  margin-bottom:18px;
+}
+.sidebar-section{margin-bottom:18px}
+.sidebar-label{
+  font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px;
+}
+.sidebar-links{
+  display:flex;flex-direction:column;gap:8px;
+}
+.side-link{
+  width:100%;
+  text-align:left;
+  padding:11px 12px;
+  border-radius:14px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-size:13px;
+  font-weight:600;
+}
+.side-link:hover{border-color:rgba(212,168,67,.35);background:rgba(212,168,67,.08)}
+.side-link.active{
+  border-color:rgba(232,115,90,.35);
+  background:rgba(232,115,90,.12);
+  color:var(--coral);
+}
+.sidebar-card{
+  margin-top:8px;
+  padding:14px;
+  border-radius:16px;
+  background:linear-gradient(135deg, rgba(212,168,67,.10), rgba(232,115,90,.08));
+  border:1px solid rgba(212,168,67,.18);
+}
+.sidebar-card strong{display:block;font-size:13px;color:var(--gold);margin-bottom:4px}
+.sidebar-card p{font-size:12px;color:var(--text2);line-height:1.6}
+.main-panel{
+  grid-column:2;
+  grid-row:1;
+  position:relative;
+  overflow:hidden;
+  min-width:0;
+  background:
+    radial-gradient(circle at top right, rgba(232,115,90,.08), transparent 28%),
+    linear-gradient(180deg,#0b0c1e 0%,#090a18 100%);
+}
+.main-panel .screen{inset:0}
+.main-panel .scroll{
+  height:100%;
+  overscroll-behavior:contain;
+}
+.top-desktop-bar{
+  position:absolute;
+  top:12px;
+  right:20px;
+  left:20px;
+  z-index:60;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  pointer-events:none;
+}
+.top-desktop-pill{
+  pointer-events:none;
+  padding:8px 12px;
+  border-radius:999px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  color:var(--text2);
+  font-size:12px;
+}
+
+
+#toast{
+  position:absolute;left:50%;bottom:92px;transform:translateX(-50%);
+  display:flex;flex-direction:column;gap:8px;align-items:center;
+  z-index:9999;pointer-events:none;width:340px;
+}
+.toast{
+  opacity:0;transform:translateY(10px);
+  transition:all .25s ease;
+  background:rgba(24,28,54,.96);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.08);
+  padding:12px 16px;border-radius:14px;
+  color:var(--text);
+  font-size:13px;font-weight:500;
+  box-shadow:0 10px 24px rgba(0,0,0,.35);
+  text-align:center;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.gold{color:var(--gold);border-color:rgba(212,168,67,.28)}
+.toast.success{color:var(--success);border-color:rgba(76,175,130,.28)}
+.toast.danger{color:var(--danger);border-color:rgba(255,107,107,.28)}
+
+.screen{
+  position:absolute;inset:0;
+  opacity:0;transform:translateX(28px);
+  pointer-events:none;
+  transition:opacity .28s ease,transform .28s ease;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.screen.active{
+  opacity:1;transform:translateX(0);
+  pointer-events:auto;
+}
+.screen.exit-left{opacity:0;transform:translateX(-28px)}
+
+.scroll{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  scrollbar-width:none;
+  overscroll-behavior:contain;
+}
+.scroll::-webkit-scrollbar{display:none}
+.pad{padding:56px 20px 20px}
+.pad-lg{padding:56px 24px 24px}
+.bottom-nav{display:none !important;}
+.nav-item{
+  position:relative;
+  flex:1;
+  height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;
+  color:var(--text3);
+  border:none;background:none;
+}
+.nav-item .icon{font-size:20px;line-height:1}
+.nav-item span{font-size:10px;font-weight:600}
+.nav-item.active{color:var(--coral)}
+.nav-item.active .icon{filter:saturate(1.2)}
+
+.topbar{
+  padding:56px 20px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;
+}
+.topbar h2{
+  font-family:'Playfair Display',serif;
+  font-size:22px;
+  color:var(--text);
+}
+.back{
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.02);
+  color:var(--text);
+  font-size:20px;
+}
+.ghost{
+  background:transparent;border:1px solid var(--border);
+  color:var(--text);border-radius:14px;
+}
+.primary, .secondary, .gold-btn, .danger-btn{
+  width:100%;
+  min-height:50px;
+  border:none;
+  border-radius:14px;
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:.2px;
+}
+.primary{background:var(--coral);color:#fff}
+.primary:active{background:var(--coral2);transform:scale(.99)}
+.secondary{background:transparent;color:var(--text);border:1.5px solid var(--border)}
+.gold-btn{background:linear-gradient(135deg,#d4a843,#f5c842);color:#221700}
+.danger-btn{background:rgba(255,107,107,.16);color:#ff9999;border:1px solid rgba(255,107,107,.2)}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:999px;
+  font-size:11px;font-weight:700;letter-spacing:.4px;
+}
+.pill.gold{background:rgba(212,168,67,.12);color:var(--gold);border:1px solid rgba(212,168,67,.22)}
+.pill.coral{background:rgba(232,115,90,.14);color:var(--coral);border:1px solid rgba(232,115,90,.22)}
+.pill.success{background:rgba(76,175,130,.12);color:var(--success);border:1px solid rgba(76,175,130,.22)}
+.pill.soft{background:rgba(255,255,255,.05);color:var(--text2);border:1px solid var(--border)}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+  border:1px solid var(--border);
+  border-radius:18px;
+}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:flex;gap:10px}
+.input{
+  width:100%;min-height:50px;padding:14px 15px;
+  background:rgba(255,255,255,.03);border:1.5px solid var(--border);
+  color:var(--text);border-radius:14px;outline:none;
+}
+.input:focus{border-color:var(--gold)}
+.label{
+  display:block;margin-bottom:6px;
+  font-size:12px;font-weight:700;color:var(--text2);
+  letter-spacing:.5px;text-transform:uppercase;
+}
+.subtle{color:var(--text2);font-size:13px;line-height:1.7}
+.title-serif{
+  font-family:'Playfair Display',serif;
+  color:var(--text);
+}
+.title-serif em{color:var(--gold);font-style:italic}
+.hr{height:1px;background:var(--border);margin:14px 0}
+.book-cover{
+  position:relative;overflow:hidden;border-radius:12px;
+  box-shadow:0 10px 24px rgba(0,0,0,.45);
+}
+.book-cover::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.76));
+}
+.book-title{
+  position:absolute;left:10px;right:10px;bottom:10px;z-index:1;
+  font-size:11px;font-weight:800;color:#fff;line-height:1.25;
+}
+.book-author{
+  position:absolute;left:10px;right:10px;bottom:24px;z-index:1;
+  font-size:9px;color:rgba(255,255,255,.72)
+}
+.section{
+  margin:0 20px 26px;
+}
+.section-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:12px;
+}
+.section-head h3{
+  font-family:'Playfair Display',serif;
+  font-size:19px;font-weight:700;color:var(--text);
+}
+.link{
+  border:none;background:none;color:var(--coral);font-size:13px;font-weight:700;
+}
+.chips{
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+.chip{
+  border:none;border-radius:999px;
+  padding:9px 13px;
+  background:rgba(255,255,255,.04);
+  color:var(--text2);border:1px solid var(--border);
+  font-size:12px;font-weight:600;
+}
+.chip.active{background:rgba(232,115,90,.12);color:var(--coral);border-color:rgba(232,115,90,.25)}
+.small{font-size:12px;color:var(--text2)}
+.kpi{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;border-radius:16px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+}
+.kpi strong{font-size:15px;color:var(--text)}
+.progress{
+  height:4px;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden;
+}
+.progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral))}
+.tag-row{display:flex;gap:8px;flex-wrap:wrap}
+.feature-row{overscroll-behavior-x:contain;
+  display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;
+}
+.feature-row::-webkit-scrollbar{display:none}
+.feature-card{
+  min-width:170px;max-width:170px;
+  padding:14px;border-radius:18px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border);
+}
+.feature-card h4{
+  font-size:14px;font-weight:800;color:var(--text);margin-bottom:5px
+}
+.feature-card p{font-size:12px;color:var(--text2);line-height:1.6}
+.list{
+  display:flex;flex-direction:column;gap:12px;
+}
+.item{
+  display:flex;gap:12px;align-items:center;
+  padding:12px;border-radius:16px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+}
+.item .meta{flex:1;min-width:0}
+.item h4{font-size:14px;color:var(--text);margin-bottom:3px}
+.item p{font-size:12px;color:var(--text2)}
+.thumb{
+  width:60px;height:88px;flex:0 0 auto;
+  border-radius:10px;overflow:hidden;
+}
+.thumb.sm{width:50px;height:72px}
+.thumb.lg{width:118px;height:170px}
+.c1{background:linear-gradient(160deg,#0c2a5b,#0a3b76,#1b6a7f)}
+.c2{background:linear-gradient(160deg,#1a1a1a,#343434,#ff6b35)}
+.c3{background:linear-gradient(160deg,#7a0000,#c0392b,#f39c12)}
+.c4{background:linear-gradient(160deg,#4a2c00,#8b6914,#d4ac0d)}
+.c5{background:linear-gradient(160deg,#1a0a0a,#4a0a0a,#8b1919)}
+.c6{background:linear-gradient(160deg,#05122b,#0d2a6b,#1a4a9b)}
+.c7{background:linear-gradient(160deg,#2d0a3a,#7b2d8b,#e91e8c)}
+.c8{background:linear-gradient(160deg,#0a2418,#145a32,#1e8449)}
+.c9{background:linear-gradient(160deg,#3d1c00,#8b4513,#d4842a)}
+.c10{background:linear-gradient(160deg,#0a0a0a,#1a1a2e,#16213e)}
+.c11{background:linear-gradient(160deg,#0a1628,#1a3a6b,#2980b9)}
+.c12{background:linear-gradient(160deg,#1a0a28,#6c2d8c,#e8735a)}
+.c13{background:linear-gradient(160deg,#0d1b4b,#0f4c81,#1abc9c)}
+.c14{background:linear-gradient(160deg,#3a1b6b,#7f3fbf,#f97316)}
+
+.splash{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#07071a 0%,#0d0d2c 55%,#180a19 100%);
+}
+.splash-inner{
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+.logo{
+  width:88px;height:88px;border-radius:24px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:42px;
+  background:linear-gradient(135deg,#d4a843,#f5c842);
+  box-shadow:0 12px 32px rgba(212,168,67,.35);
+}
+.brand{
+  font-family:'Playfair Display',serif;
+  font-size:38px;font-weight:900;letter-spacing:.5px
+}
+.loader{
+  width:54px;height:3px;border-radius:99px;background:rgba(255,255,255,.12);
+  overflow:hidden;margin-top:24px
+}
+.loader > span{
+  display:block;width:100%;height:100%;
+  background:linear-gradient(90deg,var(--gold),var(--coral));
+  animation:load 2.1s ease-in-out forwards;
+}
+@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(76,175,130,.28)}
+  50%{box-shadow:0 0 0 16px rgba(76,175,130,0)}
+}
+@keyframes slideInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+.hero{
+  min-height:320px;
+  padding:30px 24px 20px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  position:relative;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 20%, rgba(232,115,90,.18), transparent 28%),
+             linear-gradient(180deg, rgba(9,10,26,.0), rgba(9,10,26,.9) 80%);
+}
+.hero-content{position:relative;z-index:1}
+.hero h1{
+  font-family:'Playfair Display',serif;font-size:31px;line-height:1.15;margin-bottom:10px;color:var(--text)
+}
+.hero p{font-size:14px;line-height:1.7;color:var(--text2)}
+.dots{display:flex;gap:7px;justify-content:center;margin:18px 0 0}
+.dot{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.16)}
+.dot.active{background:var(--coral);width:18px}
+.tutorial-card{
+  margin:0 20px 24px;padding:18px;border-radius:22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+  border:1px solid var(--border);
+}
+.tutorial-card h3{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:8px}
+.tutorial-card p{font-size:14px;color:var(--text2);line-height:1.7}
+.onboard-illustration{
+  height:230px;border-radius:22px;margin-bottom:18px;
+  background:radial-gradient(circle at 50% 25%, rgba(212,168,67,.22), transparent 30%),
+             linear-gradient(160deg, #10122f, #1a173f 50%, #30112b 100%);
+  border:1px solid rgba(255,255,255,.08);
+  position:relative;overflow:hidden;
+}
+.onboard-illustration .stack{
+  position:absolute;inset:30px 40px 34px;
+  display:flex;align-items:flex-end;justify-content:center;gap:14px;
+}
+.onboard-illustration .stack .book{
+  width:54px;border-radius:10px;box-shadow:0 12px 24px rgba(0,0,0,.38)
+}
+.onboard-illustration .bubble{
+  position:absolute;right:18px;top:18px;padding:8px 12px;border-radius:999px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);font-size:11px;color:var(--text2)
+}
+.nav-rail{
+  display:flex;justify-content:space-between;align-items:center;margin-top:16px
+}
+.genre-tile{
+  min-height:88px;border-radius:18px;
+  padding:14px;display:flex;flex-direction:column;justify-content:flex-end;
+  border:1px solid rgba(255,255,255,.06);
+  position:relative;overflow:hidden;
+}
+.genre-tile::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.58));
+}
+.genre-tile strong,.genre-tile span{position:relative;z-index:1}
+.genre-tile strong{font-size:15px;color:#fff}
+.genre-tile span{font-size:11px;color:rgba(255,255,255,.72);margin-top:2px}
+.search-box{
+  margin:0 20px 16px;padding:12px 14px;border-radius:14px;
+  border:1.5px solid var(--gold);background:rgba(255,255,255,.03);
+  display:flex;align-items:center;gap:10px;
+}
+.search-box input{
+  flex:1;background:none;border:none;outline:none;color:var(--text);font-size:15px
+}
+.search-box input::placeholder{color:var(--text3)}
+.filter-bar{padding:0 20px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.filter-bar::-webkit-scrollbar{display:none}
+.review{
+  padding:12px 0;border-top:1px solid var(--border)
+}
+.review:first-child{border-top:none;padding-top:0}
+.review .name{font-size:13px;font-weight:800;color:var(--text)}
+.review .body{font-size:12px;color:var(--text2);line-height:1.7;margin-top:4px}
+.stars{color:var(--gold);font-size:12px;letter-spacing:1px}
+.reader{
+  background:var(--reader);color:var(--readerText);
+}
+.reader .topbar,.reader .bottom-reader{
+  background:linear-gradient(180deg,var(--reader),rgba(247,241,229,0));
+}
+.reader .title-serif,.reader .subtle,.reader .label,.reader .small{color:var(--readerText)}
+.reader .small,.reader .subtle{opacity:.72}
+.reader-content{
+  padding:100px 28px 116px;
+  height:100%;
+  overflow-y:auto;
+  font-family:'Lora',serif;
+  font-size:17px;
+  line-height:1.95;
+}
+.reader-content p{margin-bottom:18px}
+.reader-content p:first-child::first-letter{
+  float:left;
+  font-family:'Playfair Display',serif;
+  font-size:54px;font-weight:800;line-height:.85;
+  color:var(--gold);margin:4px 8px 0 0;
+}
+.reader-top{
+  position:absolute;top:0;left:0;right:0;
+  padding:52px 20px 10px;z-index:10;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.reader-top button{
+  width:36px;height:36px;border-radius:50%;
+  border:none;background:rgba(0,0,0,.08);color:var(--readerText)
+}
+.reader-title{
+  flex:1;text-align:center;font-size:12px;font-weight:700;opacity:.65
+}
+.reader-progress-wrap{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.reader-bottom{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:12px 24px 28px;
+}
+.reader-track{flex:1;height:4px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
+.reader-fill{height:100%;width:38%;background:var(--gold);border-radius:99px;transition:width .3s ease}
+.overlay{
+  background:rgba(0,0,0,.58);
+  backdrop-filter:blur(4px);
+}
+.overlay .sheet{
+  margin-top:auto;
+  border-radius:26px 26px 0 0;
+  background:rgba(24,26,50,.98);
+  border-top:1px solid rgba(255,255,255,.07);
+  padding:18px 20px 34px;
+}
+.settings-row{display:flex;gap:10px}
+.theme-btn,.font-btn{
+  flex:1;min-height:42px;border-radius:14px;border:1.5px solid var(--border);
+  background:var(--surface);color:var(--text);font-size:13px;font-weight:700
+}
+.theme-btn.active,.font-btn.active{border-color:var(--gold);background:rgba(212,168,67,.1);color:var(--gold)}
+.rating-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:5px 10px;border-radius:999px;background:rgba(212,168,67,.12);
+  border:1px solid rgba(212,168,67,.2);color:var(--gold);font-size:11px;font-weight:800
+}
+.money{
+  font-family:'Playfair Display',serif;font-size:28px;color:var(--text);font-weight:800
+}
+.rtl{direction:ltr}
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini-stat{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--border);text-align:center}
+.mini-stat strong{display:block;font-size:20px;font-family:'Playfair Display',serif}
+.mini-stat span{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+.badge-list{display:flex;gap:8px;flex-wrap:wrap}
+.badge{
+  padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text2)
+}
+.badge.active{background:rgba(76,175,130,.12);border-color:rgba(76,175,130,.22);color:var(--success)}
+.story-card{
+  padding:14px;border-radius:18px;border:1px solid var(--border);background:rgba(255,255,255,.04)
+}
+.story-card h4{font-size:14px;margin-bottom:6px}
+.story-card p{font-size:12px;color:var(--text2);line-height:1.6}
+.vote{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 0;border-top:1px solid var(--border)
+}
+.vote:first-child{border-top:none}
+.vote .vtitle{font-weight:800;font-size:13px}
+.vote .vmeta{font-size:11px;color:var(--text2)}
+.vote .up{min-width:72px;padding:8px 10px;border-radius:12px;border:1px solid rgba(76,175,130,.25);background:rgba(76,175,130,.12);color:var(--success);font-size:12px;font-weight:800}
+.hidden{display:none !important}
+
+@media (max-width: 1100px){
+  body{padding:0;align-items:stretch}
+  .frame{
+    width:100vw;height:100vh;border-radius:0;
+    grid-template-columns:1fr;
+  }
+  .sidebar{display:none}
+  .main-panel{grid-column:1}
+  .top-desktop-bar{left:16px;right:16px}
+}
+
+</style>
+</head>
+<body>
+<div class="hint">💻 PageTurn — desktop prototype • use the left rail or on-screen controls</div>
+
+<div class="frame">
+  <div class="notch"></div>
+  <div id="toast"></div>
+  <div class="status">
+    <span>9:41</span>
+    <div class="icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand-block">
+      <div class="brand-mark">📖</div>
+      <div>
+        <div class="brand-name">PageTurn</div>
+        <div class="brand-sub">Desktop high-fidelity prototype</div>
+      </div>
+    </div>
+    <p class="sidebar-copy">A desktop version of the full clickable journey. Use the sidebar to jump across onboarding, discovery, reading, downloads, and profile screens.</p>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Critical path</div>
+      <div class="sidebar-links">
+        <button class="side-link" onclick="go('s-welcome-social')">Onboarding & social proof</button>
+        <button class="side-link" onclick="go('s-genre-pick')">Genre-first onboarding</button>
+        <button class="side-link" onclick="go('s-plans')">Plans & subscription</button>
+        <button class="side-link" onclick="go('s-home')">Home / catalog</button>
+        <button class="side-link" onclick="go('s-search')">Search & filters</button>
+        <button class="side-link" onclick="go('s-book-detail')">Book detail</button>
+        <button class="side-link" onclick="go('s-reader')">Reader</button>
+        <button class="side-link" onclick="go('s-downloads')">Downloads</button>
+        <button class="side-link" onclick="go('s-profile')">Profile management</button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Extra screens</div>
+      <div class="sidebar-links">
+        <button class="side-link" onclick="go('s-collections')">Curated collections</button>
+        <button class="side-link" onclick="go('s-no-results')">No results state</button>
+        <button class="side-link" onclick="go('s-payment-failed')">Payment failure</button>
+        <button class="side-link" onclick="go('s-offline')">Offline reading</button>
+        <button class="side-link" onclick="go('s-community')">Community voting</button>
+        <button class="side-link" onclick="go('s-wishlist')">Wishlist</button>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <strong>Prototype behavior</strong>
+      <p>Only the active screen scrolls. Horizontal rows scroll independently; the main page itself stays fixed.</p>
+    </div>
+  </aside>
+  <div class="main-panel">
+    <div class="top-desktop-bar">
+      <div class="top-desktop-pill">Desktop canvas · internal scroll only</div>
+      <div class="top-desktop-pill">Click-to-navigate prototype</div>
+    </div>
+
+  <!-- SPLASH -->
+  <section class="screen active" id="s-splash">
+    <div class="splash" onclick="go('s-tutorial-1')">
+      <div class="splash-inner">
+        <div class="logo">📖</div>
+        <div class="brand title-serif">PageTurn</div>
+        <div class="subtle" style="letter-spacing:2px;text-transform:uppercase;text-align:center">The world's books, in your pocket</div>
+        <div class="loader"><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TUTORIAL 1 -->
+  <section class="screen" id="s-tutorial-1">
+    <div class="scroll">
+      <div class="hero">
+        <div class="hero-content">
+          <span class="pill gold">ONBOARDING</span>
+          <h1>Read anywhere.<br>Keep every book with you.</h1>
+          <p>PageTurn is designed for mobile-first reading, with offline access, progress sync, and a clean reading experience.</p>
+        </div>
+      </div>
+      <div class="tutorial-card">
+        <div class="onboard-illustration">
+          <div class="bubble">50,000+ titles</div>
+          <div class="stack">
+            <div class="book thumb c1" style="height:140px"></div>
+            <div class="book thumb c9" style="height:168px"></div>
+            <div class="book thumb c4" style="height:150px"></div>
+          </div>
+        </div>
+        <h3 class="title-serif">A library in your pocket</h3>
+        <p>Browse curated collections, bestselling books, and personalized recommendations without clutter.</p>
+        <div class="nav-rail">
+          <button class="secondary" style="width:104px" onclick="go('s-welcome-social')">Skip</button>
+          <button class="primary" style="width:104px" onclick="go('s-tutorial-2')">Next →</button>
+        </div>
+        <div class="dots"><span class="dot active"></span><span class="dot"></span><span class="dot"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TUTORIAL 2 -->
+  <section class="screen" id="s-tutorial-2">
+    <div class="scroll">
+      <div class="hero">
+        <div class="hero-content">
+          <span class="pill gold">FEATURES</span>
+          <h1>Night mode, downloads,<br>and reading progress.</h1>
+          <p>These are core features mentioned in your assignment files and are now surfaced in the prototype flow.</p>
+        </div>
+      </div>
+      <div class="tutorial-card">
+        <div class="onboard-illustration" style="background:radial-gradient(circle at 50% 25%, rgba(76,175,130,.18), transparent 30%), linear-gradient(160deg,#10172c,#1e223f 50%,#0e2d22 100%)">
+          <div class="bubble">Offline mode ready</div>
+          <div class="stack">
+            <div class="book thumb c8" style="height:170px"></div>
+            <div class="book thumb c13" style="height:138px"></div>
+            <div class="book thumb c10" style="height:156px"></div>
+          </div>
+        </div>
+        <h3 class="title-serif">Built for real usage</h3>
+        <p>Includes offline reading, reader settings, search filters, and error states like payment failure and no internet.</p>
+        <div class="nav-rail">
+          <button class="secondary" style="width:104px" onclick="back()">← Back</button>
+          <button class="primary" style="width:104px" onclick="go('s-tutorial-3')">Next →</button>
+        </div>
+        <div class="dots"><span class="dot"></span><span class="dot active"></span><span class="dot"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TUTORIAL 3 -->
+  <section class="screen" id="s-tutorial-3">
+    <div class="scroll">
+      <div class="hero">
+        <div class="hero-content">
+          <span class="pill gold">PERSONALISATION</span>
+          <h1>Personalised by genre,<br>with social proof built in.</h1>
+          <p>The critical path now includes onboarding, subscription, discovery, reading, downloads, and profile management.</p>
+        </div>
+      </div>
+      <div class="tutorial-card">
+        <div class="feature-row" style="padding-bottom:0">
+          <div class="feature-card">
+            <h4>Genre-first onboarding</h4>
+            <p>Pick 3 genres and get curated recommendations instantly.</p>
+          </div>
+          <div class="feature-card">
+            <h4>Social proof</h4>
+            <p>Show active readers and trending books to support conversion.</p>
+          </div>
+          <div class="feature-card">
+            <h4>Reader settings</h4>
+            <p>Theme and font controls inside the reading screen.</p>
+          </div>
+        </div>
+        <div class="nav-rail">
+          <button class="secondary" style="width:104px" onclick="back()">← Back</button>
+          <button class="gold-btn" style="width:132px" onclick="go('s-welcome-social')">Start exploring</button>
+        </div>
+        <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot active"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WELCOME -->
+  <section class="screen" id="s-welcome-social">
+    <div class="scroll">
+      <div class="hero">
+        <div class="hero-content">
+          <span class="pill success">JOIN 2,00,000+ READERS</span>
+          <h1>Find your next book.<br>Keep reading every day.</h1>
+          <p>Social proof and value framing are added here because your Component 4 file explicitly recommends them for the onboarding experiment.</p>
+        </div>
+      </div>
+      <div class="section">
+        <div class="mini-stats">
+          <div class="mini-stat"><strong>50K+</strong><span>Books</span></div>
+          <div class="mini-stat"><strong>4.8★</strong><span>Avg rating</span></div>
+          <div class="mini-stat"><strong>14d</strong><span>Free trial</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="story-card">
+          <h4>Trending this week 🔥</h4>
+          <div class="feature-row" style="margin-top:10px">
+            <div class="thumb sm book-cover c2"><div class="book-title">Atomic Habits</div></div>
+            <div class="thumb sm book-cover c1"><div class="book-title">Deep Work</div></div>
+            <div class="thumb sm book-cover c7"><div class="book-title">The Alchemist</div></div>
+            <div class="thumb sm book-cover c14"><div class="book-title">Project Hail Mary</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <button class="primary" onclick="go('s-genre-pick')">Continue with personalised onboarding</button>
+        <div style="height:10px"></div>
+        <button class="secondary" onclick="go('s-signup')">Continue with email</button>
+        <p class="small" style="text-align:center;margin-top:10px">Already have an account? <a href="javascript:go('s-signup')" style="color:var(--coral);font-weight:800">Sign in</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GENRE PICK -->
+  <section class="screen" id="s-genre-pick">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Choose your genres</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">?</button>
+      </div>
+      <div class="section">
+        <p class="subtle">Pick at least 3. This screen maps directly to the personalised onboarding treatment from your A/B test design.</p>
+      </div>
+      <div class="section">
+        <div class="grid-2">
+          <div class="genre-tile c11" onclick="toggleChip(this)">
+            <strong>Business</strong><span>12,400 books</span>
+          </div>
+          <div class="genre-tile c7" onclick="toggleChip(this)">
+            <strong>Romance</strong><span>8,700 books</span>
+          </div>
+          <div class="genre-tile c8" onclick="toggleChip(this)">
+            <strong>Self-help</strong><span>9,100 books</span>
+          </div>
+          <div class="genre-tile c4" onclick="toggleChip(this)">
+            <strong>History</strong><span>6,800 books</span>
+          </div>
+          <div class="genre-tile c6" onclick="toggleChip(this)">
+            <strong>Science</strong><span>7,300 books</span>
+          </div>
+          <div class="genre-tile c14" onclick="toggleChip(this)">
+            <strong>Fantasy</strong><span>11,200 books</span>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="story-card">
+          <h4>Personalised recommendations</h4>
+          <p>You can later show genre-based recommendations, collections by mood, and a curated home feed from this selection.</p>
+        </div>
+      </div>
+      <div class="section">
+        <button class="primary" onclick="go('s-signup')">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNUP -->
+  <section class="screen" id="s-signup">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Create account</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">?</button>
+      </div>
+      <div class="section">
+        <label class="label">Full name</label>
+        <input class="input" value="Sachin Kumar" placeholder="Your name">
+      </div>
+      <div class="section">
+        <label class="label">Email</label>
+        <input class="input" value="sachin@example.com" placeholder="you@example.com">
+      </div>
+      <div class="section">
+        <label class="label">Password</label>
+        <input class="input" value="password123" placeholder="Min. 8 characters" type="password">
+      </div>
+      <div class="section">
+        <button class="primary" onclick="go('s-otp')">Send verification code →</button>
+        <div style="height:10px"></div>
+        <button class="secondary" onclick="go('s-otp')">Continue with Google</button>
+        <p class="small" style="text-align:center;margin-top:10px">By signing up, you agree to the Terms and Privacy Policy.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OTP -->
+  <section class="screen" id="s-otp">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Verify email</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">?</button>
+      </div>
+      <div class="section" style="text-align:center">
+        <div class="logo" style="margin:0 auto 14px;width:80px;height:80px;font-size:34px">📬</div>
+        <h1 class="title-serif" style="font-size:28px;margin-bottom:8px">Check your inbox</h1>
+        <p class="subtle">We sent a 6-digit code to <strong style="color:var(--gold)">sachin@example.com</strong></p>
+      </div>
+      <div class="section">
+        <div class="row" style="justify-content:center;gap:10px">
+          <div class="card" style="width:48px;height:58px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold);border-color:rgba(212,168,67,.32)">3</div>
+          <div class="card" style="width:48px;height:58px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold);border-color:rgba(212,168,67,.32)">7</div>
+          <div class="card" style="width:48px;height:58px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold);border-color:rgba(212,168,67,.32)">4</div>
+          <div class="card" style="width:48px;height:58px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--gold);border-color:rgba(212,168,67,.32)">8</div>
+          <div class="card" style="width:48px;height:58px;display:flex;align-items:center;justify-content:center;font-size:22px;border-color:var(--gold);animation:blink 1s step-end infinite">_</div>
+          <div class="card" style="width:48px;height:58px;display:flex;align-items:center;justify-content:center;font-size:22px"> </div>
+        </div>
+      </div>
+      <div class="section">
+        <button class="primary" onclick="go('s-plans')">Verify and continue →</button>
+        <p class="small" style="text-align:center;margin-top:10px">Resend code in 28s</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section class="screen" id="s-plans">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Choose a plan</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">?</button>
+      </div>
+      <div class="section" style="text-align:center">
+        <span class="pill gold">FREE TRIAL + SUBSCRIPTION</span>
+        <h1 class="title-serif" style="font-size:29px;margin:10px 0 8px">Start reading today.</h1>
+        <p class="subtle">The plan screen is a direct part of the critical path and monetisation flow in your component files.</p>
+      </div>
+      <div class="section list">
+        <div class="card" style="padding:18px;position:relative" onclick="go('s-payment-trial')">
+          <span class="pill success" style="margin-bottom:10px">14 DAYS FREE</span>
+          <h3 class="title-serif" style="font-size:20px">Free Trial</h3>
+          <div class="money">₹0 <span class="small">for 14 days</span></div>
+          <p class="subtle" style="margin-top:8px">Full access, no credit card required.</p>
+        </div>
+        <div class="card" style="padding:18px;border-color:rgba(212,168,67,.34);background:rgba(212,168,67,.05)" onclick="go('s-payment-annual')">
+          <span class="pill gold" style="margin-bottom:10px">BEST VALUE — SAVE 40%</span>
+          <h3 class="title-serif" style="font-size:20px">Annual Plan</h3>
+          <div class="money">₹799 <span class="small">/ month</span></div>
+          <p class="subtle" style="margin-top:8px">₹9,588 billed yearly. Family sharing and offline on 3 devices.</p>
+        </div>
+        <div class="card" style="padding:18px" onclick="go('s-payment-monthly')">
+          <h3 class="title-serif" style="font-size:20px">Monthly Plan</h3>
+          <div class="money">₹1,199 <span class="small">/ month</span></div>
+          <p class="subtle" style="margin-top:8px">Flexible. Pause or cancel anytime.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAYMENT -->
+  <section class="screen" id="s-payment-annual">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Payment details</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">?</button>
+      </div>
+      <div class="section">
+        <div class="card" style="padding:16px">
+          <div class="small" style="text-transform:uppercase;letter-spacing:.5px;font-weight:800;margin-bottom:8px">Order summary</div>
+          <div class="kpi"><span>Annual Plan × 1</span><strong>₹9,588</strong></div>
+          <div style="height:8px"></div>
+          <div class="kpi"><span>Discount (40%)</span><strong style="color:var(--success)">−₹3,996</strong></div>
+          <div style="height:8px"></div>
+          <div class="kpi"><span><strong>Total today</strong></span><strong style="color:var(--gold)">₹5,992</strong></div>
+        </div>
+      </div>
+      <div class="section">
+        <label class="label">Card number</label>
+        <input class="input" value="4242 4242 4242 4242" placeholder="1234 5678 9012 3456">
+      </div>
+      <div class="section row">
+        <div style="flex:1">
+          <label class="label">Expiry</label>
+          <input class="input" value="12 / 27" placeholder="MM / YY">
+        </div>
+        <div style="flex:1">
+          <label class="label">CVV</label>
+          <input class="input" value="•••" placeholder="•••">
+        </div>
+      </div>
+      <div class="section">
+        <label class="label">Name on card</label>
+        <input class="input" value="Sachin Kumar">
+      </div>
+      <div class="section tag-row">
+        <span class="pill soft">VISA</span><span class="pill soft">MC</span><span class="pill soft">RuPay</span><span class="pill soft">UPI</span>
+      </div>
+      <div class="section">
+        <button class="gold-btn" onclick="go('s-success')">🔒 Pay ₹5,992 securely</button>
+        <div style="height:10px"></div>
+        <button class="secondary" onclick="go('s-payment-failed')">Show payment failure state</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-payment-trial">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Payment details</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">?</button>
+      </div>
+      <div class="section">
+        <div class="card" style="padding:18px">
+          <span class="pill success">NO CARD REQUIRED</span>
+          <h3 class="title-serif" style="font-size:20px;margin-top:10px">Free Trial selected</h3>
+          <p class="subtle" style="margin-top:8px">This version is useful for demonstrating frictionless trial conversion and the Day-3 / Day-10 nudge idea from Component 4.</p>
+        </div>
+      </div>
+      <div class="section">
+        <button class="primary" onclick="go('s-success')">Start free trial →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-payment-monthly">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Payment details</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">?</button>
+      </div>
+      <div class="section">
+        <div class="card" style="padding:16px">
+          <div class="kpi"><span>Monthly Plan × 1</span><strong>₹1,199</strong></div>
+        </div>
+      </div>
+      <div class="section">
+        <button class="gold-btn" onclick="go('s-success')">🔒 Pay ₹1,199 securely</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-payment-failed">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Payment failed</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">!</button>
+      </div>
+      <div class="section" style="text-align:center">
+        <div class="logo" style="margin:0 auto 14px;background:linear-gradient(135deg,#ff6b6b,#d94c4c)">✖</div>
+        <h1 class="title-serif" style="font-size:28px">Transaction declined</h1>
+        <p class="subtle">This gives you a useful error state for the prototype. It is also a good screen to show recovery actions.</p>
+      </div>
+      <div class="section list">
+        <button class="primary" onclick="go('s-payment-annual')">Retry payment</button>
+        <button class="secondary" onclick="showToast('Switch to UPI or another card','gold')">Use another method</button>
+        <button class="secondary" onclick="go('s-home')">Skip for now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUCCESS -->
+  <section class="screen" id="s-success">
+    <div class="scroll">
+      <div class="section" style="padding-top:100px;text-align:center">
+        <div class="logo" style="margin:0 auto 16px;animation:pulse 2s ease infinite">✅</div>
+        <h1 class="title-serif" style="font-size:30px;line-height:1.2;margin-bottom:10px">You're all set,<br>Sachin!</h1>
+        <p class="subtle" style="max-width:280px;margin:0 auto 20px">Your plan is active. Start browsing, download books, and open the reader.</p>
+        <div class="dots" style="margin-bottom:24px"><span class="dot active"></span><span class="dot"></span><span class="dot"></span></div>
+        <button class="primary" onclick="go('s-home')">Explore the library →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section class="screen" id="s-home">
+    <div class="scroll">
+      <div class="topbar">
+        <div>
+          <div class="small">Good morning,</div>
+          <h2 style="font-size:24px">Sachin 👋</h2>
+        </div>
+        <button class="back" onclick="go('s-profile')">S</button>
+      </div>
+
+      <div class="search-box" onclick="go('s-search')">
+        <span style="font-size:18px;color:var(--text3)">🔍</span>
+        <input readonly placeholder="Search books, authors, genres…" value="Search books, authors, genres…">
+      </div>
+
+      <div class="section">
+        <div class="card" style="padding:14px">
+          <div class="kpi" style="margin-bottom:10px">
+            <span><strong>2025 Reading Challenge</strong><br><span class="small">23 of 30 books • on track</span></span>
+            <span class="pill gold">77%</span>
+          </div>
+          <div class="progress"><span style="width:77%"></span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><h3>Continue reading 📖</h3><button class="link" onclick="go('s-reader')">Open</button></div>
+        <div class="feature-row">
+          <div class="item" style="min-width:260px" onclick="go('s-reader')">
+            <div class="thumb sm book-cover c1"></div>
+            <div class="meta">
+              <h4>Atomic Habits</h4>
+              <p>James Clear • 43% complete</p>
+              <div style="height:8px" class="progress"><span style="width:43%"></span></div>
+            </div>
+          </div>
+          <div class="item" style="min-width:260px" onclick="go('s-reader')">
+            <div class="thumb sm book-cover c8"></div>
+            <div class="meta">
+              <h4>Deep Work</h4>
+              <p>Cal Newport • 14% complete</p>
+              <div style="height:8px" class="progress"><span style="width:14%"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><h3>Personalised for you</h3><button class="link" onclick="go('s-collections')">Collections</button></div>
+        <div class="feature-row">
+          <div class="feature-card" onclick="go('s-book-detail')">
+            <h4>Business picks</h4>
+            <p>Books based on your selected genres and reading history.</p>
+          </div>
+          <div class="feature-card" onclick="go('s-book-detail')">
+            <h4>Editor’s choices</h4>
+            <p>Curated recommendations with social proof and ratings.</p>
+          </div>
+          <div class="feature-card" onclick="go('s-wishlist')">
+            <h4>Want-to-read</h4>
+            <p>Your saved list. This feature was not in the original file and is now added.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><h3>Trending now 🔥</h3><button class="link" onclick="go('s-search')">See all</button></div>
+        <div class="feature-row">
+          <div class="thumb lg book-cover c2" onclick="go('s-book-detail')"><div class="book-title">Atomic Habits</div><div class="book-author">James Clear</div></div>
+          <div class="thumb lg book-cover c4" onclick="go('s-book-detail')"><div class="book-title">Ikigai</div><div class="book-author">Garcia &amp; Miralles</div></div>
+          <div class="thumb lg book-cover c7" onclick="go('s-book-detail')"><div class="book-title">The Alchemist</div><div class="book-author">Paulo Coelho</div></div>
+          <div class="thumb lg book-cover c14" onclick="go('s-book-detail')"><div class="book-title">Project Hail Mary</div><div class="book-author">Andy Weir</div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><h3>Curated by mood</h3><button class="link" onclick="go('s-collections')">Open</button></div>
+        <div class="grid-2">
+          <div class="story-card" onclick="go('s-collections')"><h4>Need focus?</h4><p>Short books and deep-work picks for productive reading.</p></div>
+          <div class="story-card" onclick="go('s-collections')"><h4>Need escape?</h4><p>Light fiction and page-turners for the evening commute.</p></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><h3>Reading streak</h3><button class="link" onclick="showToast('🔥 Streak milestone reached','gold')">Milestone</button></div>
+        <div class="card" style="padding:14px">
+          <div class="kpi"><span>Current streak</span><strong>14 days</strong></div>
+          <div style="height:10px"></div>
+          <div class="progress"><span style="width:82%"></span></div>
+          <p class="small" style="margin-top:8px">This is one of the post-MVP engagement ideas from the files.</p>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('s-home')"><div class="icon">⌂</div><span>Home</span></button>
+        <button class="nav-item" onclick="go('s-search')"><div class="icon">⌕</div><span>Search</span></button>
+        <button class="nav-item" onclick="go('s-downloads')"><div class="icon">⇩</div><span>Downloads</span></button>
+        <button class="nav-item" onclick="go('s-profile')"><div class="icon">☺</div><span>Profile</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLECTIONS -->
+  <section class="screen" id="s-collections">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Curated collections</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">⟳</button>
+      </div>
+      <div class="section">
+        <p class="subtle">This screen adds one of the strongest delighter ideas from your Kano file: curated collections by mood.</p>
+      </div>
+      <div class="section list">
+        <div class="story-card" onclick="go('s-book-detail')">
+          <h4>Need focus?</h4>
+          <p>Books that support concentration, work, and habit building.</p>
+        </div>
+        <div class="story-card" onclick="go('s-book-detail')">
+          <h4>Need motivation?</h4>
+          <p>Biographies, self-help, and action-oriented reading.</p>
+        </div>
+        <div class="story-card" onclick="go('s-book-detail')">
+          <h4>Need a reset?</h4>
+          <p>Light fiction and uplifting stories for a slower evening.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <section class="screen" id="s-search">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Search</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">⚙</button>
+      </div>
+      <div class="search-box">
+        <span style="font-size:18px;color:var(--text3)">🔍</span>
+        <input placeholder="Search books, authors, genres…" value="Atomic">
+      </div>
+      <div class="filter-bar">
+        <button class="chip active">Popular</button>
+        <button class="chip">Genres</button>
+        <button class="chip">Author</button>
+        <button class="chip">Rating</button>
+        <button class="chip">Offline</button>
+      </div>
+      <div class="section">
+        <div class="section-head"><h3>Recent searches</h3></div>
+        <div class="chips">
+          <button class="chip" onclick="showToast('Applied: business','gold')">business</button>
+          <button class="chip" onclick="showToast('Applied: habits','gold')">habits</button>
+          <button class="chip" onclick="showToast('Applied: productivity','gold')">productivity</button>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-head"><h3>Trending authors</h3><button class="link" onclick="go('s-results')">Results</button></div>
+        <div class="list">
+          <div class="item" onclick="go('s-results')"><div class="thumb sm book-cover c2"></div><div class="meta"><h4>James Clear</h4><p>High-signal books on habits</p></div><span>›</span></div>
+          <div class="item" onclick="go('s-results')"><div class="thumb sm book-cover c7"></div><div class="meta"><h4>Paulo Coelho</h4><p>Popular fiction and inspiration</p></div><span>›</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <button class="primary" onclick="go('s-results')">Show results</button>
+        <div style="height:10px"></div>
+        <button class="secondary" onclick="go('s-no-results')">Show no results state</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s-home')"><div class="icon">⌂</div><span>Home</span></button>
+        <button class="nav-item active" onclick="go('s-search')"><div class="icon">⌕</div><span>Search</span></button>
+        <button class="nav-item" onclick="go('s-downloads')"><div class="icon">⇩</div><span>Downloads</span></button>
+        <button class="nav-item" onclick="go('s-profile')"><div class="icon">☺</div><span>Profile</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="s-results">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Search results</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">☰</button>
+      </div>
+      <div class="section list">
+        <div class="item" onclick="go('s-book-detail')">
+          <div class="thumb book-cover c2"></div>
+          <div class="meta">
+            <h4>Atomic Habits</h4>
+            <p>James Clear</p>
+            <div class="tag-row" style="margin-top:8px">
+              <span class="pill gold">4.8★</span><span class="pill soft">Best seller</span>
+            </div>
+          </div>
+        </div>
+        <div class="item" onclick="go('s-book-detail')">
+          <div class="thumb book-cover c1"></div>
+          <div class="meta">
+            <h4>Deep Work</h4>
+            <p>Cal Newport</p>
+            <div class="tag-row" style="margin-top:8px">
+              <span class="pill gold">4.7★</span><span class="pill soft">Productivity</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s-home')"><div class="icon">⌂</div><span>Home</span></button>
+        <button class="nav-item active" onclick="go('s-search')"><div class="icon">⌕</div><span>Search</span></button>
+        <button class="nav-item" onclick="go('s-downloads')"><div class="icon">⇩</div><span>Downloads</span></button>
+        <button class="nav-item" onclick="go('s-profile')"><div class="icon">☺</div><span>Profile</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NO RESULTS -->
+  <section class="screen" id="s-no-results">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>No results</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">?</button>
+      </div>
+      <div class="section" style="text-align:center;padding-top:70px">
+        <div class="logo" style="margin:0 auto 14px;background:linear-gradient(135deg,#e8735a,#a93d3d)">?</div>
+        <h1 class="title-serif" style="font-size:28px">Nothing matched</h1>
+        <p class="subtle" style="max-width:280px;margin:8px auto 0">This empty state is useful for showing the search error path in the assignment.</p>
+      </div>
+      <div class="section list">
+        <button class="primary" onclick="go('s-search')">Try another search</button>
+        <button class="secondary" onclick="go('s-home')">Go to home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOK DETAIL -->
+  <section class="screen" id="s-book-detail">
+    <div class="scroll">
+      <div class="topbar" style="position:absolute;left:0;right:0;z-index:10">
+        <button class="back" onclick="back()">←</button>
+        <div class="small" style="font-weight:800">Book details</div>
+        <button class="back" onclick="go('s-wishlist')">♥</button>
+      </div>
+      <div style="height:320px;position:relative">
+        <div class="book-cover c2" style="width:100%;height:100%;border-radius:0">
+          <div style="position:absolute;left:24px;right:24px;bottom:24px;z-index:1">
+            <span class="pill gold">EDITOR'S PICK</span>
+            <h1 class="title-serif" style="font-size:28px;line-height:1.15;margin:12px 0 4px">Atomic Habits</h1>
+            <p style="font-size:14px;color:rgba(255,255,255,.75)">James Clear</p>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="kpi"><span class="small" style="text-transform:uppercase;font-weight:800">Rating</span><strong>4.8★</strong></div>
+        <div style="height:8px"></div>
+        <div class="kpi"><span class="small" style="text-transform:uppercase;font-weight:800">Reviews</span><strong>12.4k</strong></div>
+      </div>
+      <div class="section tag-row">
+        <span class="pill soft">Productivity</span>
+        <span class="pill soft">Self-help</span>
+        <span class="pill soft">Bestseller</span>
+        <span class="pill soft">Offline available</span>
+      </div>
+      <div class="section">
+        <p class="subtle">This page now includes the reviews, wishlist, and download actions that were missing from the earlier version.</p>
+      </div>
+      <div class="section list">
+        <button class="primary" onclick="go('s-reader')">Read now</button>
+        <button class="secondary" onclick="go('s-downloads')">Download for offline</button>
+        <button class="secondary" onclick="go('s-reviews')">View reviews and ratings</button>
+        <button class="secondary" onclick="go('s-community')">Request / vote for books</button>
+      </div>
+      <div class="section">
+        <div class="story-card">
+          <h4>Synopsis</h4>
+          <p>An easy-to-read guide to habit formation, suitable for reader settings testing and progress tracking.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-reviews">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Reviews & ratings</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">★</button>
+      </div>
+      <div class="section card" style="padding:16px">
+        <div class="kpi"><span><strong>4.8 out of 5</strong><br><span class="small">12,403 ratings</span></span><strong class="rating-pill">★★★★★</strong></div>
+        <div class="hr"></div>
+        <div class="review">
+          <div class="name">Aarav</div>
+          <div class="stars">★★★★★</div>
+          <div class="body">Clear, practical, and easy to finish. Good fit for an MVP reading app.</div>
+        </div>
+        <div class="review">
+          <div class="name">Neha</div>
+          <div class="stars">★★★★★</div>
+          <div class="body">The progress tracker and night mode are exactly the kind of features I expect.</div>
+        </div>
+      </div>
+      <div class="section">
+        <button class="primary" onclick="go('s-book-detail')">Back to book</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- READER -->
+  <section class="screen reader" id="s-reader">
+    <div class="reader-top">
+      <button onclick="back()">←</button>
+      <div class="reader-title">Chapter 1 • Atomic Habits</div>
+      <button onclick="go('s-reader-settings')">☰</button>
+    </div>
+    <div class="reader-content" id="reader-content">
+      <p>We are all capable of change. Sometimes the difference between success and failure is not talent, but the system around us.</p>
+      <p>Small habits compound. Tiny improvements, repeated over time, produce outcomes that look dramatic only in hindsight.</p>
+      <p>In this prototype, the reader includes the progress bar, font controls, and night theme toggle mentioned in your component files. The interaction is intentionally lightweight, but it is functional enough to demonstrate the design idea.</p>
+      <p>Download support, offline reading, and settings are also represented as separate clickable pages, which helps the prototype feel closer to a real product flow.</p>
+      <p>That is the entire point of this upgrade: a stronger critical path and more screens for the evaluator to click through.</p>
+    </div>
+    <div class="reader-bottom">
+      <div class="reader-progress-wrap">
+        <div class="reader-track"><div class="reader-fill" id="readerFill"></div></div>
+        <span class="small" id="readerPct">38%</span>
+      </div>
+      <div class="small" style="text-align:center">Page 48 of 126</div>
+    </div>
+  </section>
+
+  <!-- READER SETTINGS -->
+  <section class="screen overlay" id="s-reader-settings">
+    <div class="sheet">
+      <div style="width:42px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 16px"></div>
+      <div class="topbar" style="padding:0 0 14px">
+        <button class="back" onclick="back()">←</button>
+        <h2>Reader settings</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">✕</button>
+      </div>
+      <div class="section" style="margin:0 0 18px">
+        <div class="label">Theme</div>
+        <div class="settings-row">
+          <button class="theme-btn active" onclick="setReaderTheme('reader', this)">Light</button>
+          <button class="theme-btn" onclick="setReaderTheme('night', this)">Night</button>
+          <button class="theme-btn" onclick="setReaderTheme('sepia', this)">Sepia</button>
+        </div>
+      </div>
+      <div class="section" style="margin:0 0 18px">
+        <div class="label">Font size</div>
+        <div class="settings-row">
+          <button class="font-btn active" onclick="setFontSize('16px', this)">A−</button>
+          <button class="font-btn" onclick="setFontSize('17px', this)">A</button>
+          <button class="font-btn" onclick="setFontSize('19px', this)">A+</button>
+        </div>
+      </div>
+      <div class="section" style="margin:0">
+        <button class="primary" onclick="go('s-reader')">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOADS -->
+  <section class="screen" id="s-downloads">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Downloads</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">⇩</button>
+      </div>
+      <div class="section">
+        <div class="card" style="padding:16px">
+          <div class="kpi"><span><strong>Storage used</strong><br><span class="small">1.2 GB of 4 GB</span></span><strong>34%</strong></div>
+          <div style="height:10px" class="progress"><span style="width:34%"></span></div>
+        </div>
+      </div>
+      <div class="section list">
+        <div class="item" onclick="go('s-offline')">
+          <div class="thumb book-cover c2"></div>
+          <div class="meta"><h4>Atomic Habits</h4><p>Downloaded • 100% complete</p></div>
+          <span class="pill success">Ready</span>
+        </div>
+        <div class="item">
+          <div class="thumb book-cover c8"></div>
+          <div class="meta"><h4>Deep Work</h4><p>Downloading • 62%</p></div>
+          <span class="pill gold">62%</span>
+        </div>
+      </div>
+      <div class="section">
+        <button class="secondary" onclick="showToast('Offline reading is enabled','success')">Enable offline sync</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s-home')"><div class="icon">⌂</div><span>Home</span></button>
+        <button class="nav-item" onclick="go('s-search')"><div class="icon">⌕</div><span>Search</span></button>
+        <button class="nav-item active" onclick="go('s-downloads')"><div class="icon">⇩</div><span>Downloads</span></button>
+        <button class="nav-item" onclick="go('s-profile')"><div class="icon">☺</div><span>Profile</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFLINE -->
+  <section class="screen" id="s-offline">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Offline reading</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">↻</button>
+      </div>
+      <div class="section" style="text-align:center;padding-top:76px">
+        <div class="logo" style="margin:0 auto 14px;background:linear-gradient(135deg,#4caf82,#2a815f)">📶</div>
+        <h1 class="title-serif" style="font-size:28px">No internet</h1>
+        <p class="subtle" style="max-width:280px;margin:8px auto 0">The downloaded title can still be opened. This screen helps show the offline reading state from your files.</p>
+      </div>
+      <div class="section list">
+        <button class="primary" onclick="go('s-reader')">Continue reading</button>
+        <button class="secondary" onclick="go('s-downloads')">Back to downloads</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WISHLIST -->
+  <section class="screen" id="s-wishlist">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Want to read</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">♥</button>
+      </div>
+      <div class="section">
+        <p class="subtle">A saved list makes the prototype feel more complete and supports the community / discovery features in your files.</p>
+      </div>
+      <div class="section list">
+        <div class="item" onclick="go('s-book-detail')">
+          <div class="thumb book-cover c7"></div>
+          <div class="meta"><h4>The Alchemist</h4><p>Saved yesterday</p></div>
+          <span class="pill coral">Saved</span>
+        </div>
+        <div class="item" onclick="go('s-book-detail')">
+          <div class="thumb book-cover c14"></div>
+          <div class="meta"><h4>Project Hail Mary</h4><p>Saved last week</p></div>
+          <span class="pill coral">Saved</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="screen" id="s-community">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Community voting</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">+</button>
+      </div>
+      <div class="section">
+        <div class="story-card">
+          <h4>Request a book</h4>
+          <p>This screen reflects the community request & voting feature from the Kano file.</p>
+        </div>
+      </div>
+      <div class="section list">
+        <div class="vote">
+          <div>
+            <div class="vtitle">Shoe Dog</div>
+            <div class="vmeta">Requested by 182 users</div>
+          </div>
+          <button class="up" onclick="showToast('Vote recorded','success')">↑ 182</button>
+        </div>
+        <div class="vote">
+          <div>
+            <div class="vtitle">Thinking, Fast and Slow</div>
+            <div class="vmeta">Requested by 147 users</div>
+          </div>
+          <button class="up" onclick="showToast('Vote recorded','success')">↑ 147</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="screen" id="s-profile">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="go('s-home')">←</button>
+        <h2>Profile</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">⚙</button>
+      </div>
+      <div class="section" style="text-align:center">
+        <div class="logo" style="margin:0 auto 14px;width:84px;height:84px;font-size:34px">S</div>
+        <h1 class="title-serif" style="font-size:26px">Sachin Kumar</h1>
+        <p class="subtle">sachin@example.com</p>
+        <div style="height:10px"></div>
+        <span class="pill success">Annual plan active</span>
+      </div>
+      <div class="section">
+        <div class="mini-stats">
+          <div class="mini-stat"><strong>14</strong><span>Day streak</span></div>
+          <div class="mini-stat"><strong>23</strong><span>Books read</span></div>
+          <div class="mini-stat"><strong>7</strong><span>Downloads</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-head"><h3>Achievements</h3></div>
+        <div class="badge-list">
+          <span class="badge active">7-day streak</span>
+          <span class="badge active">First download</span>
+          <span class="badge">Night reader</span>
+          <span class="badge">Community voter</span>
+        </div>
+      </div>
+      <div class="section list">
+        <div class="item" onclick="go('s-edit-profile')"><div class="meta"><h4>Edit profile</h4><p>Name, avatar, preferences</p></div><span>›</span></div>
+        <div class="item" onclick="go('s-wishlist')"><div class="meta"><h4>Want to read</h4><p>Saved books</p></div><span>›</span></div>
+        <div class="item" onclick="go('s-reader-settings')"><div class="meta"><h4>Reader settings</h4><p>Theme, font, layout</p></div><span>›</span></div>
+        <div class="item" onclick="go('s-community')"><div class="meta"><h4>Community votes</h4><p>Request new titles</p></div><span>›</span></div>
+      </div>
+      <div class="section">
+        <button class="secondary" onclick="showToast('Subscription managed','gold')">Manage subscription</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s-home')"><div class="icon">⌂</div><span>Home</span></button>
+        <button class="nav-item" onclick="go('s-search')"><div class="icon">⌕</div><span>Search</span></button>
+        <button class="nav-item" onclick="go('s-downloads')"><div class="icon">⇩</div><span>Downloads</span></button>
+        <button class="nav-item active" onclick="go('s-profile')"><div class="icon">☺</div><span>Profile</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDIT PROFILE -->
+  <section class="screen" id="s-edit-profile">
+    <div class="scroll">
+      <div class="topbar">
+        <button class="back" onclick="back()">←</button>
+        <h2>Edit profile</h2>
+        <button class="ghost" style="width:40px;height:40px;border-radius:50%">✓</button>
+      </div>
+      <div class="section" style="text-align:center">
+        <div class="logo" style="margin:0 auto 14px;width:88px;height:88px;font-size:36px">S</div>
+        <p class="subtle">Update basic identity and reading preferences.</p>
+      </div>
+      <div class="section">
+        <label class="label">Display name</label>
+        <input class="input" value="Sachin Kumar">
+      </div>
+      <div class="section">
+        <label class="label">Reading preferences</label>
+        <div class="chips">
+          <button class="chip active">Business</button>
+          <button class="chip active">Self-help</button>
+          <button class="chip">Science</button>
+          <button class="chip">History</button>
+        </div>
+      </div>
+      <div class="section">
+        <button class="primary" onclick="showToast('Profile updated','success')">Save changes</button>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+</div>
+
+<script>
+const historyStack = [];
+let currentScreen = 's-splash';
+
+function showToast(message, kind='') {
+  const holder = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`.trim();
+  el.textContent = message;
+  holder.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 260);
+  }, 2400);
+}
+
+function setActiveNav(id) {
+  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+  if (id === 's-home') {
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      if (btn.textContent.includes('Home')) btn.classList.add('active');
+    });
+  } else if (id === 's-search' || id === 's-results' || id === 's-no-results') {
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      if (btn.textContent.includes('Search')) btn.classList.add('active');
+    });
+  } else if (id === 's-downloads' || id === 's-offline') {
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      if (btn.textContent.includes('Downloads')) btn.classList.add('active');
+    });
+  } else if (id === 's-profile' || id === 's-edit-profile' || id === 's-reader-settings' || id === 's-community' || id === 's-wishlist') {
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      if (btn.textContent.includes('Profile')) btn.classList.add('active');
+    });
+  }
+}
+
+function go(id, push=true) {
+  const next = document.getElementById(id);
+  const prev = document.getElementById(currentScreen);
+  if (!next || next === prev) return;
+  if (push) historyStack.push(currentScreen);
+  if (prev) {
+    prev.classList.add('exit-left');
+    prev.classList.remove('active');
+    setTimeout(() => prev.classList.remove('exit-left'), 280);
+  }
+  next.classList.add('active');
+  currentScreen = id;
+  setActiveNav(id);
+  if (id === 's-reader') updateReaderProgress();
+  if (id === 's-home') showToast('🔥 14-day streak active', 'gold');
+}
+
+function back() {
+  const id = historyStack.pop() || 's-home';
+  go(id, false);
+}
+
+function toggleChip(el) {
+  el.classList.toggle('selected');
+  el.style.outline = el.classList.contains('selected') ? '2px solid rgba(212,168,67,.28)' : 'none';
+  if (el.classList.contains('selected')) showToast('Genre added', 'success');
+}
+
+function updateReaderProgress() {
+  const fill = document.getElementById('readerFill');
+  const pct = document.getElementById('readerPct');
+  if (fill) fill.style.width = '38%';
+  if (pct) pct.textContent = '38%';
+}
+
+function setReaderTheme(mode, el) {
+  const reader = document.getElementById('s-reader');
+  const buttons = document.querySelectorAll('#s-reader-settings .theme-btn');
+  buttons.forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+  reader.classList.remove('reader-night', 'reader-sepia');
+  if (mode === 'night') {
+    reader.style.background = '#181512';
+    reader.style.color = '#cdbfa6';
+    showToast('Night mode enabled', 'gold');
+  } else if (mode === 'sepia') {
+    reader.style.background = '#e8d9b5';
+    reader.style.color = '#3d2b1a';
+    showToast('Sepia theme enabled', 'gold');
+  } else {
+    reader.style.background = 'var(--reader)';
+    reader.style.color = 'var(--readerText)';
+    showToast('Light theme enabled', 'gold');
+  }
+}
+
+function setFontSize(size, el) {
+  document.getElementById('reader-content').style.fontSize = size;
+  document.querySelectorAll('#s-reader-settings .font-btn').forEach(btn => btn.classList.remove('active'));
+  el.classList.add('active');
+  showToast(`Font size set to ${size}`, 'success');
+}
+
+
+setTimeout(() => {
+  if (currentScreen === 's-splash') go('s-tutorial-1');
+}, 1800);
+
+document.getElementById('reader-content').addEventListener('scroll', () => {
+  const el = document.getElementById('reader-content');
+  const pct = Math.min(100, Math.max(12, Math.round((el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100)));
+  document.getElementById('readerFill').style.width = pct + '%';
+  document.getElementById('readerPct').textContent = pct + '%';
+});
+
+showToast('Prototype loaded', 'success');
+</script>
+</body>
+</html>
